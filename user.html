@@ -32,8 +32,13 @@
         </div>
     </div>
 
-    <!-- Firebase SDK -->
+    <!-- Firebase SDK (Version ကို 10.12.2 သို့ ပြောင်းထားပါတယ်) -->
     <script type="module">
+        // Import Firebase modules (အပေါ်ဆုံးမှာ ထားမယ့်အစား ဒီမှာ ထားထားပါတယ်)
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
         // Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyAhu9_MBH1Fj3EU0nKrkPoVEn92xWNJWHI",
@@ -44,11 +49,6 @@
             appId: "1:51228658790:web:8736184ef7f0fb85b6f1a7",
             measurementId: "G-SLZ9Z7HZPP"
         };
-
-        // Import Firebase modules
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
-        import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
 
         // Initialize Firebase
         const app = initializeApp(firebaseConfig);
@@ -92,8 +92,8 @@
                     });
                 }
 
-                // Redirect to Dashboard
-                window.location.href = 'dashboard.html';
+                // Redirect to Dashboard (လမ်းကြောင်းကို ./ နဲ့ ပြင်ထားပါတယ်)
+                window.location.href = './dashboard.html';
 
             } catch (error) {
                 console.error('Sign-in error:', error);
@@ -107,7 +107,7 @@
         // Check Auth State on Load
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                window.location.href = 'dashboard.html';
+                window.location.href = './dashboard.html';
             } else {
                 googleBtn.disabled = false;
                 loadingIndicator.classList.add('hidden');
