@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Commerce Hub - Shop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-xl font-bold text-slate-900">
+                <i class="fa-solid fa-store text-blue-600"></i>
+                <span>Commerce Hub</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="relative cursor-pointer" onclick="toggleCart()">
+                    <i class="fa-solid fa-cart-shopping text-xl text-gray-700"></i>
+                    <span id="cart-count" class="absolute -top-2 -right-2 bg-blue-600 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">0</span>
+                </div>
+                <div class="flex items-center gap-2 bg-gray-100 px-3 py-1.5 rounded-full">
+                    <span class="text-sm font-medium text-gray-700">Balance: <strong id="user-balance" class="text-green-600">$500</strong></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="bg-blue-600 text-white py-12 px-4 text-center">
+        <h1 class="text-3xl md:text-4xl font-bold mb-2">Welcome to Digital Commerce Hub</h1>
+        <p class="text-blue-100 text-sm md:text-base">Discover the best products managed directly by our admin system.</p>
+    </section>
+
+    <!-- Main Shop Container -->
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        <h2 class="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2">
+            <i class="fa-solid fa-box-open text-blue-600"></i> Available Products
+        </h2>
+        
+        <!-- Products Grid (Loaded from Firebase) -->
+        <div id="shop-product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <p class="text-gray-500 text-sm">Loading products from admin database...</p>
+        </div>
+    </main>
+
+    <!-- Cart Modal / Drawer (Simple) -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex justify-end">
+        <div class="w-full max-w-md bg-white h-full p-6 flex flex-col justify-between shadow-xl">
+            <div>
+                <div class="flex justify-between items-center border-b pb-4">
+                    <h3 class="font-bold text-lg text-gray-800">Your Cart</h3>
+                    <button onclick="toggleCart()" class="text-gray-400 hover:text-gray-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+                </div>
+                <div id="cart-items" class="py-4 space-y-3 overflow-y-auto max-h-[60vh]">
+                    <p class="text-sm text-gray-400">Your cart is empty.</p>
+                </div>
+            </div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between font-bold text-lg mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total" class="text-blue-600">$0</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-3 rounded-lg font-medium transition-all">Checkout Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-6 text-center text-sm text-gray-500 mt-12">
+        <p>&copy; 2026 Digital Commerce Hub. Controlled by Admin Dashboard.</p>
+    </footer>
+
+    <!-- Firebase Script & Shop Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.18.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAhu9_MBH1Fj3EU0nKrkPoVEn92xWNJWHI",
+            authDomain: "commerce-hub-eb5aa.firebaseapp.com",
+            projectId: "commerce-hub-eb5aa",
+            storageBucket: "commerce-hub-eb5aa.firebasestorage.app",
+            messagingSenderId: "51228658790",
+            appId: "1:51228658790:web:8736184ef7f0fb85b6f1a7",
+            measurementId: "G-SLZ9Z7HZPP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let cart = [];
+
+        // Load Products from Firebase (Same database used by Admin)
+        async function loadShopProducts() {
+            const grid = document.getElementById('shop-product-grid');
+            try {
+                const snapshot = await getDocs(collection(db, "products"));
+                grid.innerHTML = '';
+
+                if (snapshot.empty) {
+                    grid.innerHTML = '<p class="text-gray-500 text-sm col-span-full text-center py-10">No products available at the moment. Please check back later or add products from the admin panel.</p>';
+                    return;
+                }
+
+                snapshot.forEach((docSnap) => {
+                    const p = docSnap.data();
+                    const id = docSnap.id;
+                    grid.innerHTML += `
+                        <div class="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col justify-between hover:shadow-md transition-all">
+                            <div>
+                                <img src="${p.image || 'https://via.placeholder.com/150'}" alt="${p.name}" class="w-full h-48 object-cover bg-gray-100">
+                                <div class="p-4">
+                                    <h3 class="font-bold text-gray-800 text-base mb-1">${p.name}</h3>
+                                    <p class="text-blue-600 font-extrabold text-lg">$${p.price}</p>
+                                    <p class="text-xs text-gray-400 mt-1">Stock: ${p.stock || '50'} units available</p>
+                                </div>
+                            </div>
+                            <div class="p-4 pt-0">
+                                <button onclick="addToCart('${id}', '${p.name}', ${p.price})" class="w-full bg-slate-900 hover:bg-blue-600 text-white py-2 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                grid.innerHTML = '<p class="text-red-500 text-sm col-span-full text-center">Failed to load products from database.</p>';
+            }
+        }
+
+        window.addToCart = function(id, name, price) {
+            const existing = cart.find(item => item.id === id);
+            if(existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id, name, price, qty: 1 });
+            }
+            updateCartUI();
+            alert(`${name} has been added to your cart!`);
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+            const container = document.getElementById('cart-items');
+            const totalEl = document.getElementById('cart-total');
+            
+            if(cart.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray-400">Your cart is empty.</p>';
+                totalEl.innerText = '$0';
+                return;
+            }
+
+            container.innerHTML = '';
+            let total = 0;
+            cart.forEach(item => {
+                total += item.price * item.qty;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg">
+                        <div>
+                            <h4 class="font-medium text-sm text-gray-800">${item.name}</h4>
+                            <p class="text-xs text-gray-500">$${item.price} x ${item.qty}</p>
+                        </div>
+                        <span class="font-bold text-sm text-gray-700">$${item.price * item.qty}</span>
+                    </div>
+                `;
+            });
+            totalEl.innerText = `$${total}`;
+        }
+
+        window.toggleCart = function() {
+            const modal = document.getElementById('cart-modal');
+            modal.classList.toggle('hidden');
+        }
+
+        window.checkout = function() {
+            if(cart.length === 0) {
+                alert('Your cart is empty!');
+                return;
+            }
+            alert('Order placed successfully! Admin can review your wallet and balance transactions.');
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+
+        // Initialize Shop
+        loadShopProducts();
+    </script>
+</body>
+</html>
