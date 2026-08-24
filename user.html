@@ -34,7 +34,7 @@
 
     <!-- Firebase SDK -->
     <script type="module">
-        // Firebase Config (ခင်ဗျားရဲ့ Config ထည့်ပါ)
+        // Firebase Config
         const firebaseConfig = {
             apiKey: "AIzaSyAhu9_MBH1Fj3EU0nKrkPoVEn92xWNJWHI",
             authDomain: "commerce-hub-eb5aa.firebaseapp.com",
@@ -82,7 +82,7 @@
                         name: user.displayName,
                         email: user.email,
                         photoURL: user.photoURL || '',
-                        role: 'user', // Default role
+                        role: 'user',
                         balance: 0,
                         creditScore: 100,
                         level: 'VIP0',
@@ -93,7 +93,7 @@
                 }
 
                 // Redirect to Dashboard
-                window.location.href = 'dashboard.html'; // User Dashboard
+                window.location.href = 'dashboard.html';
 
             } catch (error) {
                 console.error('Sign-in error:', error);
@@ -107,7 +107,6 @@
         // Check Auth State on Load
         onAuthStateChanged(auth, (user) => {
             if (user) {
-                // Already signed in - go to dashboard
                 window.location.href = 'dashboard.html';
             } else {
                 googleBtn.disabled = false;
@@ -119,4 +118,4 @@
         googleBtn.addEventListener('click', signInWithGoogle);
     </script>
 </body>
-</html>
+    </html>
